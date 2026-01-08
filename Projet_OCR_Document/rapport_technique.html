@@ -4,249 +4,221 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapport Technique Complet - OCR Project</title>
+    <title>Rapport Technique - Projet OCR</title>
     <!-- MathJax pour les formules mathématiques -->
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <!-- Highlight.js pour le code -->
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-light.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
     <script>hljs.highlightAll();</script>
 
     <style>
         :root {
-            --primary: #2c3e50;
-            --secondary: #3498db;
-            --accent: #e74c3c;
-            --bg: #f8f9fa;
-            --text-color: #2c3e50;
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --text-color: #333;
+            --bg-color: #ffffff;
+            --code-bg: #f6f8fa;
+            --border-color: #e1e4e8;
+            --success-color: #27ae60;
         }
 
         body {
-            font-family: 'Cambria', 'Georgia', serif;
-            line-height: 1.7;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
             color: var(--text-color);
-            background-color: var(--bg);
-            max-width: 1300px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 40px;
+            padding: 20px;
+            background-color: #f9f9f9;
         }
 
-        /* ----- HEADER ACADEMIQUE ----- */
+        /* --- Header Styling --- */
         header {
-            background: white;
-            padding: 50px;
-            text-align: center;
-            border-bottom: 5px solid var(--primary);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-            margin-bottom: 50px;
+            background-color: var(--bg-color);
+            padding: 40px;
             border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 40px;
+            text-align: center;
+            border-top: 5px solid var(--accent-color);
         }
 
         h1 {
-            font-family: 'Segoe UI', sans-serif;
-            font-size: 2.8em;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin: 0 0 15px 0;
-            color: var(--primary);
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 700;
         }
 
         .subtitle {
-            font-size: 1.3em;
             color: #7f8c8d;
+            font-size: 1.2em;
+            margin-top: 10px;
             font-weight: 300;
-            margin-bottom: 30px;
         }
 
-        .meta-info {
+        .project-meta {
             display: flex;
-            justify-content: space-around;
-            border-top: 1px solid #eee;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
             padding-top: 20px;
-            font-family: 'Segoe UI', sans-serif;
+            border-top: 1px solid #eee;
         }
 
-        .meta-item strong {
+        .meta-box strong {
             display: block;
-            color: var(--secondary);
+            color: var(--accent-color);
+            font-size: 0.9em;
             text-transform: uppercase;
-            font-size: 0.85em;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
         }
 
-        /* ----- STRUCTURE DU CONTENU ----- */
+        /* --- Main Content --- */
         main {
-            background: white;
-            padding: 60px;
-            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.03);
+            background: var(--bg-color);
+            padding: 40px;
             border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
         }
 
         h2 {
-            font-family: 'Segoe UI', sans-serif;
-            color: var(--primary);
-            font-size: 2em;
-            margin-top: 70px;
-            padding-bottom: 15px;
-            border-bottom: 3px solid var(--secondary);
-        }
-
-        h2:first-of-type {
-            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-top: 50px;
         }
 
         h3 {
-            color: var(--secondary);
-            font-size: 1.5em;
-            margin-top: 45px;
-            font-weight: 600;
-        }
-
-        h4 {
-            color: #444;
+            color: var(--secondary-color);
             margin-top: 30px;
-            font-weight: bold;
-            font-family: 'Segoe UI', sans-serif;
+            font-size: 1.4em;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
         }
 
-        p {
-            text-align: justify;
-            margin-bottom: 1.5em;
-        }
-
-        /* ----- BOXES & BLOCS ----- */
-        .subject-box {
-            background-color: #eef2f3;
-            border: 1px solid #bdc3c7;
-            padding: 30px;
-            border-radius: 6px;
-            margin-bottom: 40px;
-        }
-
-        .subject-box h3 {
-            margin-top: 0;
-            font-size: 1.2em;
-            border-bottom: none;
-            color: #34495e;
-        }
-
-        .tech-box {
-            background: #fdfefe;
-            border-left: 5px solid var(--accent);
-            padding: 20px 30px;
-            margin: 30px 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-        }
-
-        .math-block {
-            background: #fff;
+        /* --- File Tree Styling --- */
+        .file-tree-container {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background-color: var(--primary-color);
+            color: #ecf0f1;
             padding: 25px;
-            border: 1px solid #eee;
             border-radius: 8px;
-            text-align: center;
-            margin: 30px 0;
-            font-family: 'Latin Modern Math', serif;
-            font-size: 1.1em;
-            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.01);
-        }
-
-        .algo-step {
-            margin-left: 20px;
-            padding-left: 20px;
-            border-left: 4px solid #dfe6e9;
-            margin-bottom: 25px;
-        }
-
-        .algo-title {
-            font-weight: bold;
-            color: #2c3e50;
-            display: block;
-            margin-bottom: 8px;
-            font-size: 1.1em;
-        }
-
-        /* ----- CODE & FICHIERS ----- */
-        .file-tree {
-            background-color: #2d3436;
-            color: #dfe6e9;
-            padding: 20px;
-            border-radius: 6px;
-            font-family: 'Consolas', monospace;
-            font-size: 0.9em;
             overflow-x: auto;
-        }
-
-        pre code {
-            border-radius: 6px;
-            font-family: 'Consolas', monospace;
+            line-height: 1.5;
             font-size: 0.95em;
         }
 
-        /* ----- IMAGES ----- */
-        .gallery {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
-            margin: 40px 0;
+        .tree-line {
+            white-space: pre;
         }
 
-        .card {
-            background: white;
-            border: 1px solid #eee;
-            padding: 10px;
-            text-align: center;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-            transition: transform 0.2s;
+        .tree-dir {
+            color: #f1c40f;
+            font-weight: bold;
         }
 
-        .card:hover {
-            transform: translateY(-5px);
+        .tree-file {
+            color: #2ecc71;
+            font-weight: bold;
         }
 
-        .card img {
-            max-width: 100%;
-            height: auto;
-            border: 1px solid #f0f0f0;
-        }
-
-        .caption {
-            font-size: 0.9em;
-            color: #7f8c8d;
-            margin-top: 10px;
+        .tree-comment {
+            color: #95a5a6;
             font-style: italic;
         }
 
-        .badge {
+        /* --- Code & Algorithms --- */
+        .algo-box {
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+
+        .math-display {
+            background: white;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            margin: 15px 0;
+            border: 1px solid var(--border-color);
+            font-size: 1.1em;
+        }
+
+        /* --- Gallery --- */
+        .case-study {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 40px;
+            background-color: #fafafa;
+        }
+
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .case-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .gallery-item {
+            background: white;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            text-align: center;
+            transition: transform 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .gallery-item img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #eee;
+            margin-bottom: 15px;
+        }
+
+        .caption {
+            font-size: 0.95em;
+            color: #555;
+            text-align: left;
+        }
+
+        .step-badge {
             display: inline-block;
-            padding: 4px 8px;
+            background: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
             border-radius: 4px;
             font-size: 0.8em;
             font-weight: bold;
-            color: white;
-            margin-right: 5px;
-            font-family: sans-serif;
-        }
-
-        .bg-py {
-            background-color: #3572A5;
-        }
-
-        .bg-cv {
-            background-color: #5C2D91;
-        }
-
-        .bg-ts {
-            background-color: #28a745;
-        }
-
-        footer {
-            text-align: center;
-            margin-top: 100px;
-            color: #95a5a6;
-            font-size: 0.9em;
-            border-top: 1px solid #dcdde1;
-            padding-top: 40px;
+            margin-bottom: 5px;
         }
     </style>
 </head>
@@ -254,246 +226,301 @@
 <body>
 
     <header>
-        <div class="subtitle">Rapport Scientifique & Technique Complet</div>
-        <h1>Système de Lecture Automatique & Vision par Ordinateur</h1>
+        <h1>Rapport Technique : Projet OCR & Vision</h1>
+        <div class="subtitle">Analyse, Correction Géométrique et Reconnaissance Structurelle de Documents</div>
 
-        <div class="meta-info">
-            <div class="meta-item">
-                <strong>Auteur</strong>
-                ZEJLI [Votre Prénom]
+        <div class="project-meta">
+            <div class="meta-box">
+                <strong>Auteurs</strong>
+                Ayman ZEJLI<br>Loic MAGNAN
             </div>
-            <div class="meta-item">
+            <div class="meta-box">
                 <strong>Encadrant</strong>
-                M. [Nom du Professeur]
+                M. Omar AIT-AIDER
             </div>
-            <div class="meta-item">
-                <strong>Sujet</strong>
-                Projet OCR & Warping Documentaire
+            <div class="meta-box">
+                <strong>Module</strong>
+                Computer Vision
             </div>
         </div>
     </header>
 
     <main>
 
-        <!-- PARTIE 1 : ENONCÉ DU SUJET -->
-        <h2>1. Définition du Sujet et Objectifs</h2>
-        <div class="subject-box">
-            <h3>Sujet 2 : Lecture automatique d’un texte dans l’image d’un document</h3>
-            <p><strong>Résumé :</strong> Il s’agit de réaliser un programme capable de lire un texte écrit en français
-                dans une image. L’image contient une photographie d’une page d’un document qui peut être prise avec un
-                angle de vue libre (inclinaison, effet de perspective, courbure...).</p>
+        <!-- 1. ARCHITECTURE -->
+        <h2>1. Architecture Logicielle</h2>
+        <p>
+            L'architecture du projet a été conçue pour séparer clairement les responsabilités : orchestration,
+            traitement bas niveau (pixel) et traitement haut niveau (sémantique).
+        </p>
 
-            <h4>Objectifs Techniques :</h4>
-            <ul>
-                <li>Estimer l'angle de vue pour <strong>redresser l'image</strong> ("Warping") afin qu'elle ait l'air
-                    d'être prise de face.</li>
-                <li>Mettre en œuvre une <strong>détection hiérarchique</strong> des éléments : lignes, mots, puis
-                    lettres pour reconstituer le texte entier.</li>
-            </ul>
+        <div class="file-tree-container">
+            <div class="tree-line"><span class="tree-dir">Projet_OCR_Document/</span></div>
+            <div class="tree-line">│</div>
+            <div class="tree-line">├── <span class="tree-file">main.py</span> <span class="tree-comment"># Orchestrateur
+                    (CLI, chargement, pipeline global)</span></div>
+            <div class="tree-line">├── <span class="tree-dir">images_entree/</span> <span class="tree-comment"># Dataset
+                    d'images brutes (Input)</span></div>
+            <div class="tree-line">├── <span class="tree-dir">images_sorties/</span> <span class="tree-comment">#
+                    Résultats générés et artefacts de debug</span></div>
+            <div class="tree-line">│ ├── <span class="tree-file">*_ocr_input.png</span> <span class="tree-comment">#
+                    Image redressée (Output de warping.py)</span></div>
+            <div class="tree-line">│ ├── <span class="tree-file">*_vis_regions.png</span> <span class="tree-comment">#
+                    Visualisation des blocs Split&Merge</span></div>
+            <div class="tree-line">│ ├── <span class="tree-file">*_vis_lines.png</span> <span class="tree-comment">#
+                    Visualisation des lignes détectées</span></div>
+            <div class="tree-line">│ └── <span class="tree-file">*_vis_digital_twin.png</span> <span
+                    class="tree-comment"># Reconstruction synthétique</span></div>
+            <div class="tree-line">│</div>
+            <div class="tree-line">└── <span class="tree-dir">scripts/</span> <span class="tree-comment"># Modules
+                    métiers (Core Logic)</span></div>
+            <div class="tree-line"> ├── <span class="tree-file">warping.py</span> <span class="tree-comment"># [Vision
+                    Bas Niveau] Hough, Deskewing, Filtrage</span></div>
+            <div class="tree-line"> ├── <span class="tree-file">ocr.py</span> <span class="tree-comment"># [Vision Haut
+                    Niveau] Segmentation Quadtree, OCR</span></div>
+            <div class="tree-line"> └── <span class="tree-file">generate_test_data.py</span> <span
+                    class="tree-comment"># Outil de génération de données</span></div>
+        </div>
 
-            <h4>Travail à réaliser :</h4>
+        <!-- 2. VISION BAS NIVEAU -->
+        <h2>2. Traitement Géométrique (warping.py)</h2>
+        <p>
+            L'objectif de ce module est de transformer une image "naturelle" (bruitée, inclinée) en une image
+            "canonique"
+            (droite, binaire) exploitable par l'algorithme de segmentation.
+        </p>
+
+        <h3>2.1. Détection d'Orientation par Transformée de Hough</h3>
+        <p>
+            Pour redresser (deskew) le document, nous n'utilisons pas les coins de la feuille (souvent invisibles),
+            mais l'alignement dominant du texte lui-même.
+        </p>
+
+        <div class="algo-box">
+            <h4>Algorithme implémenté :</h4>
             <ol>
-                <li>Étude bibliographique sur la reconnaissance de caractères et détection de texte.</li>
-                <li>Calcul de la transformation feuille-caméra et warping de l’image.</li>
-                <li>Détection des lignes, dés mots, détection et reconnaissance de chaque caractère.</li>
+                <li><strong>Gradients (Canny) :</strong> Extraction des contours via le détecteur de Canny. Cela crée
+                    une carte binaire des transitions fortes.</li>
+                <li><strong>Espace de Hough (Probabiliste) :</strong> Utilisation de <code>cv2.HoughLinesP</code>.
+                    <ul>
+                        <li>Chaque pixel de contour "vote" pour une sinusoïde \( \rho = x \cos \theta + y \sin \theta
+                            \).</li>
+                        <li>Les intersections dans l'espace \((\rho, \theta)\) indiquent les lignes droites de l'image.
+                        </li>
+                    </ul>
+                </li>
+                <li><strong>Filtrage Statistique :</strong>
+                    On rejette les lignes verticales (marges, colonnes) pour ne garder que les angles proches de
+                    l'horizontale (\( \pm 45^\circ \)).
+                </li>
+                <li><strong>Estimation Robuste :</strong>
+                    L'angle de correction \( \alpha \) est la <strong>médiane</strong> des angles détectés, minimisant
+                    l'impact des outliers.
+                </li>
             </ol>
+            <div class="math-display">
+                $$ \alpha_{final} = \text{Median}\left( \arctan\left(\frac{y_2-y_1}{x_2-x_1}\right) \right)_{i=1..N} $$
+            </div>
+        </div>
 
-            <h4>Outils :</h4>
+        <h3>2.2. Rotation et Interpolation</h3>
+        <p>
+            Une fois l'angle \( \alpha \) trouvé, nous appliquons une transformation affine.
+            L'interpolation est effectuée en mode <strong>Bicubique</strong> (<code>cv2.INTER_CUBIC</code>) pour
+            préserver la netteté des caractères.
+        </p>
+
+        <!-- 3. VISION HAUT NIVEAU -->
+        <h2>3. Segmentation Structurelle (ocr.py)</h2>
+        <p>
+            Une fois l'image redressée, le problème est de localiser le texte sans a priori sur la mise en page.
+            Nous avons implémenté une approche "Split & Merge" adaptative.
+        </p>
+
+        <h3>3.1. Phase SPLIT : Décomposition Quadtree</h3>
+        <p>
+            L'image est découpée récursivement en 4 quadrants jusqu'à l'obtention de blocs homogènes.
+        </p>
+        <div class="algo-box">
+            <h4>Critères d'arrêt (Homogénéité) :</h4>
+            <ul>
+                <li><strong>Écart-Type (Standard Deviation) :</strong>
+                    $$ \sigma = \sqrt{\frac{1}{N}\sum(I(x,y) - \mu)^2} $$
+                    Si \( \sigma < 20 \), la zone est considérée comme vide (fond uni). Si \( \sigma> 20 \), elle
+                        contient potentiellement de l'information (texte).
+                </li>
+                <li><strong>Taille Minimale :</strong> On ne descend pas en dessous de 32x32 pixels pour éviter le
+                    sur-découpage.</li>
+            </ul>
+        </div>
+        <p>
+            Les blocs retenus ("feuilles" non vides du Quadtree) sont ensuite validés par un détecteur de points clés
+            <strong>FAST</strong> pour confirmer qu'ils contiennent bien des détails haute fréquence (texture de texte).
+        </p>
+
+        <h3>3.2. Phase MERGE : Morphologie Mathématique</h3>
+        <p>
+            Les blocs actifs forment un nuage de points disjoints. Pour retrouver les paragraphes, nous les fusionnons :
+        </p>
+        <ul>
+            <li>On génère un masque binaire où les blocs actifs sont blancs.</li>
+            <li>On applique une <strong>Dilatation</strong> (<code>cv2.dilate</code>) avec un grand noyau rectangulaire
+                (60x30).</li>
+            <li>Cela "connecte" physiquement les mots et les lignes proches pour former des "blobs" de paragraphes.</li>
+            <li>Les contours de ces blobs (<code>cv2.findContours</code>) deviennent nos <strong>Régions d'Intérêt
+                    (ROI)</strong> finales.</li>
+        </ul>
+
+        <!-- 4. RECONSTRUCTION -->
+        <h2>4. OCR et Reconstruction (Digital Twin)</h2>
+
+        <h3>4.1. Analyse OCR Locale</h3>
+        <p>
+            Chaque ROI est découpée et envoyée à Tesseract. Cependant, pour éviter les erreurs de bord, nous ajoutons un
+            <strong>padding</strong> dynamique.
+            Tesseract est configuré en mode LTSM (Réseau de Neurones Récurrents) qui est l'état de l'art pour la
+            reconnaissance de séquences de caractères.
+        </p>
+
+        <h3>4.2. Jumeau Numérique (Digital Twin)</h3>
+        <p>
+            Le projet va au-delà de la simple extraction de texte brut (<code>.txt</code>). Il génère une replique
+            visuelle du document.
+        </p>
+        <div class="algo-box">
+            <pre><code class="language-python"># Logique de mise à l'échelle (ocr.py)
+for word in words:
+    h = word.height
+    # Estimation de l'échelle de police OpenCV
+    font_scale = h / 30.0 
+    
+    # Dessin au même endroit (x, y) que l'original
+    cv2.putText(canvas, word.text, (x, y), font, font_scale, ...)</code></pre>
             <p>
-                <span class="badge bg-py">Python 3.x</span>
-                <span class="badge bg-cv">OpenCV (Computer Vision)</span>
-                <span class="badge bg-ts">Tesseract 4.0+ (LSTM OCR)</span>
+                Cette étape permet de valider géométriquement que l'algorithme a "compris" la structure du document
+                (titres vs texte standard).
             </p>
         </div>
 
-        <!-- PARTIE 2 : ARCHITECTURE -->
-        <h2>2. Architecture du Projet</h2>
-        <p>Le projet est structuré de manière modulaire pour séparer la logique de vision (géométrie) de la logique de
-            reconnaissance (sémantique).</p>
-        <div class="file-tree">
-            Projet_OCR_Document/
-            ├── main.py # Orchestrateur (CLI, chargement, pipeline global)
-            ├── images_entree/ # Dataset de validation
-            ├── images_sorties/ # Résultats générés (Preuves visuelles)
-            └── scripts/
-            ├── ocr.py # Logique de Segmentation Hiérarchique & Tesseract
-            └── warping.py # Algorithmes de Vision (Canny, Homographie)
-        </div>
-
-        <!-- PARTIE 3 : ETAT DE L'ART -->
-        <h2>3. Étude Bibliographique : L'État de l'Art</h2>
-        <p>La problématique de l'OCR en milieu naturel ("Scene Text") a fortement évolué.</p>
-
-        <h3>3.1. Approches Traditionnelles</h3>
-        <ul>
-            <li><strong>SWT (Stroke Width Transform) :</strong> Analyse la largeur des traits supposée constante pour
-                identifier du texte.</li>
-            <li><strong>MSER (Maximally Stable Extremal Regions) :</strong> Détecte des régions (blobs) stables à
-                travers différents seuils, efficace pour les caractères isolés.</li>
-        </ul>
-
-        <h3>3.2. Approches Modernes (Deep Learning)</h3>
-        <p>L'état de l'art actuel utilise des réseaux de neurones profonds :</p>
-        <ul>
-            <li><strong>Détection :</strong> Réseaux type <strong>EAST</strong> ou <strong>CRAFT</strong> pour localiser
-                le texte.</li>
-            <li><strong>Reconnaissance :</strong> Architectures <strong>CRNN (Convolutional Recurrent Neural
-                    Networks)</strong> couplées à un décodage <strong>CTC</strong>. C'est l'approche utilisée par le
-                moteur <strong>Tesseract 4.0+ (LSTM)</strong> que nous exploitons ici.</li>
-        </ul>
-
-        <!-- PARTIE 4 : VISION BAS NIVEAU (MATHS) -->
-        <h2>4. Vision Bas Niveau : Extraction de Primitives (Feature Extraction)</h2>
-        <p>Pour redresser l'image, nous devons d'abord détecter les bords physiques de la feuille. Nous utilisons
-            l'algorithme de <strong>Canny</strong>.</p>
-
-        <div class="math-concept">
-            <h3>4.1. Formalisme Mathématique de l'Algorithme de Canny</h3>
-
-            <div class="algo-step">
-                <span class="algo-title">Étape 1 : Réduction du Bruit (Filtrage Gaussien)</span>
-                Convolution de l'image \( I \) avec un noyau Gaussien \( G_\sigma \) pour lisser le bruit haute
-                fréquence.
-                <div class="math-block">
-                    $$ G(x, y) = \frac{1}{2\pi\sigma^2} e^{-\frac{x^2+y^2}{2\sigma^2}} $$
-                </div>
-            </div>
-
-            <div class="algo-step">
-                <span class="algo-title">Étape 2 : Calcul du Gradient (Sobel Kernels)</span>
-                Calcul des dérivées partielles via convolution avec les masques de Sobel \( K_x, K_y \).
-                <div class="math-block">
-                    $$ G_x = \begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix} * S, \quad
-                    G_y = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 0 & 0 \\ -1 & -2 & -1 \end{bmatrix} * S $$
-                    $$ Mag = \sqrt{G_x^2 + G_y^2}, \quad \theta = \arctan(G_y / G_x) $$
-                </div>
-            </div>
-
-            <div class="algo-step">
-                <span class="algo-title">Étape 3 : Suppression des Non-Maxima (NMS)</span>
-                L'algorithme parcourt la carte de magnitude. Si un pixel n'est pas un maximum local dans la direction du
-                gradient \( \theta \), il est mis à zéro. Cela permet d'obtenir des bords fins (1 pixel de large).
-            </div>
-
-            <div class="algo-step">
-                <span class="algo-title">Étape 4 : Seuillage par Hystérésis</span>
-                Utilisation de deux seuils \( T_{high}, T_{low} \) pour valider les contours forts et connecter les
-                contours faibles adjacents (Analyse de composantes connexes).
-            </div>
-        </div>
-
-        <!-- PARTIE 5 : WARPING -->
-        <h2>5. Traitement Géométrique : Le Warping</h2>
-        <p>Une fois les contours obtenus, nous appliquons une simplification polygonale (Algorithme de
-            <strong>Ramer-Douglas-Peucker</strong> via `approxPolyDP`) pour isoler le quadrilatère de la feuille.
-        </p>
-
-        <h3>5.1. Matrice d'Homographie</h3>
-        <p>Le redressement est modélisé par une transformation projective plane inversible. Nous cherchons la matrice \(
-            H \) telle que :</p>
-        <div class="math-block">
-            $$ \lambda \begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix}_{dst} =
-            \begin{bmatrix} h_{11} & h_{12} & h_{13} \\ h_{21} & h_{22} & h_{23} \\ h_{31} & h_{32} & 1 \end{bmatrix}
-            \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}_{src} $$
-        </div>
-        <p>Cette matrice à 8 degrés de liberté est résolue par DLT (Direct Linear Transform) à partir des 4 paires de
-            points (coins détectés vs coins cibles).</p>
-
-        <!-- PARTIE 6 : SEGMENTATION & OCR -->
-        <h2>6. Vision Haut Niveau : Segmentation & OCR (Code & Algo)</h2>
-        <p>C'est le cœur applicatif du projet. L'objectif est de reconstruire une structure : <strong>Ligne > Mot >
-                Lettre</strong>.</p>
-
-        <h3>6.1. Le Défi Technique (Problème de Fusion)</h3>
-        <div class="tech-box">
-            Tesseract traite l'image de deux façons disjointes :
-            <ul>
-                <li><code>image_to_data</code> : Renvoie des blocs et des mots (Sémantique).</li>
-                <li><code>image_to_boxes</code> : Renvoie des glyphes individuels (Atomique).</li>
-            </ul>
-            Il n'existe pas de lien natif entre ces deux sorties. Nous avons dû implémenter un <strong>algorithme de
-                fusion géométrique</strong>.
-        </div>
-
-        <h3>6.2. Algorithme d'implémentation (Logique du Code)</h3>
-        <p>Voici la logique développée en Python dans le module <code>ocr.py</code> pour associer les caractères à leurs
-            mots parents via un test d'inclusion spatiale.</p>
-
-        <div class="algo-step">
-            <span class="algo-title">Extrait de la Logique de Fusion (Pseudo-Code)</span>
-            <pre><code class="language-python">
-# 1. Récupération des deux flux de données
-words_data = tesseract.image_to_data(img) # Contient BBox des Mots
-chars_data = tesseract.image_to_boxes(img) # Contient BBox des Caractères
-
-# 2. Boucle Principale : Pour chaque MOT détecté
-for word in detected_words:
-    word_box = [x, y, w, h] # Rectangle du mot
-    word_chars = [] # Liste pour stocker les caractères enfants
-    
-    # 3. Boucle Imbriquée : On teste tous les CARACTÈRES
-    for char in all_chars:
-        # Calcul du centroïde du caractère
-        cx = (char.x1 + char.x2) / 2
-        cy = (char.y1 + char.y2) / 2
-        
-        # 4. Test Mathématique d'Inclusion (avec padding epsilon)
-        # Le centre du caractère est-il DANS le rectangle du mot ?
-        if (x - eps <= cx <= x + w + eps) and \
-           (y - eps <= cy <= y + h + eps):
-            
-            word_chars.append(char) # Association validée !
-            
-    # On assigne la liste reconstruite à l'objet Mot
-    word.children = word_chars
-        </code></pre>
-        </div>
-
-        <!-- PARTIE 7 : METRIQUES QUALITE -->
-        <h2>7. Analyse de Qualité d'Image (IQA)</h2>
-        <p>Le système évalue la fiabilité de l'OCR en analysant la netteté de l'image (Blur Detection) via la
-            <strong>Variance du Laplacien</strong> :
-        </p>
-        <div class="math-block">
-            $$ Score = \text{Var}(\Delta I) = \text{Var}\left(\frac{\partial^2 I}{\partial x^2} + \frac{\partial^2
-            I}{\partial y^2}\right) $$
-        </div>
-
-        <!-- PARTIE 8 : RESULTATS -->
-        <h2>8. Résultats et Visualisations</h2>
-        <p>Le pipeline a été validé sur les images de test. Les visualisations ci-dessous (générées automatiquement par
-            le script) prouvent la réussite de la segmentation à trois niveaux.</p>
-
-        <div class="gallery">
-            <div class="card">
-                <img src="images_sorties/image2_analyse_lignes.png" alt="Analyse Lignes">
-                <div class="caption"><strong>(a) Segmentation des Lignes</strong><br>Cadres bleus, respectant les sauts
-                    de ligne.</div>
-            </div>
-            <div class="card">
-                <img src="images_sorties/image2_analyse_mots.png" alt="Analyse Mots">
-                <div class="caption"><strong>(b) Segmentation des Mots</strong><br>Cadres verts, isolation sémantique.
-                </div>
-            </div>
-            <div class="card">
-                <img src="images_sorties/image2_analyse_lettres.png" alt="Analyse Lettres">
-                <div class="caption"><strong>(c) Segmentation des Lettres</strong><br>Cadres rouges, granularité
-                    maximale obtenue par fusion.</div>
-            </div>
-        </div>
-
-        <h2>Conclusion</h2>
+        <!-- 5. ETUDES DE CAS -->
+        <h2>5. Études de Cas & Résultats Détaillés</h2>
         <p>
-            Ce projet de Computer Vision a permis de réaliser une chaîne complète de traitement documentaire. En
-            combinant les mathématiques du traitement d'image (Canny, matrices de Sobel, Homographies) avec la puissance
-            des réseaux de neurones récurrents (Tesseract LSTM), nous avons atteint les objectifs de redressement et de
-            segmentation fine prescrits par le sujet.
+            Pour valider notre pipeline, nous analysons deux scénarios représentatifs des contraintes du monde réel.
+        </p>
+
+        <!-- CAS 1 : TELEPHONE -->
+        <div class="case-study">
+            <div class="case-header">
+                <span class="case-title">Cas d'Étude A : Prise de Vue Complexe (Smartphone)</span>
+                <span class="step-badge" style="background: #e74c3c;">Difficulté : Élevée</span>
+            </div>
+            <p><strong>Fichier :</strong> <code>img_tel.png</code></p>
+            <p>
+                Ce cas est le plus critique. L'image présente une forte inclinaison et un grain photographique.
+                Le défi est de redresser le texte sans le déformer, puis d'isoler les blocs malgré le bruit.
+            </p>
+
+            <div class="gallery">
+                <div class="gallery-item">
+                    <span class="step-badge">Étape 1 : Warping</span>
+                    <img src="images_sorties/img_tel_ocr_input.png" alt="Warpig Result">
+                    <div class="caption">
+                        <strong>Correction Géométrique :</strong><br>
+                        L'algorithme de Hough a détecté l'angle dominant. L'image est redressée, rendant les lignes de
+                        texte horizontales.
+                        On note le filtrage bilatéral qui a lissé le grain du papier.
+                    </div>
+                </div>
+
+                <div class="gallery-item">
+                    <span class="step-badge">Étape 2 : Segmentation (Split & Merge)</span>
+                    <img src="images_sorties/img_tel_vis_regions.png" alt="Regions Visualization">
+                    <div class="caption">
+                        <strong>Détection des Blocs :</strong><br>
+                        Les rectangles rouges montrent les résultats de l'algorithme Quadtree + Morphologie.
+                        Le système a réussi à séparer le titre principal des paragraphes, ignorant les petites taches de
+                        bruit isolées.
+                    </div>
+                </div>
+
+                <div class="gallery-item">
+                    <span class="step-badge">Étape 3 : Analyse Fine (Lignes)</span>
+                    <img src="images_sorties/img_tel_vis_lines.png" alt="Lines Visualization">
+                    <div class="caption">
+                        <strong>Extraction Ligne à Ligne :</strong><br>
+                        À l'intérieur de chaque région, les lignes sont identifiées.
+                        Le code couleur (Rouge pour les Titres, Bleu pour le texte) montre que la hiérarchie est
+                        préservée.
+                    </div>
+                </div>
+
+                <div class="gallery-item">
+                    <span class="step-badge">Étape 4 : Jumeau Numérique</span>
+                    <img src="images_sorties/img_tel_vis_digital_twin.png" alt="Digital Twin">
+                    <div class="caption">
+                        <strong>Reconstruction Finale :</strong><br>
+                        Le document est recréé synthétiquement. La correspondance spatiale avec l'original est
+                        excellente,
+                        prouvant la robustesse du calcul des coordonnées transformées.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAS 2 : STANDARD -->
+        <div class="case-study">
+            <div class="case-header">
+                <span class="case-title">Cas d'Étude B : Document de Référence (Scan)</span>
+                <span class="step-badge" style="background: #27ae60;">Difficulté : Moyenne</span>
+            </div>
+            <p><strong>Fichier :</strong> <code>image2.png</code></p>
+            <p>
+                Ce cas sert de "Ground Truth". L'entrée est propre, ce qui permet de valider la précision maximale
+                de l'OCR Tesseract et de notre moteur de reconstruction.
+            </p>
+
+            <div class="gallery">
+                <div class="gallery-item">
+                    <span class="step-badge">Segmentation Mots</span>
+                    <img src="images_sorties/image2_analyse_mots.png" alt="Mots Segmentation">
+                    <div class="caption">
+                        <strong>Précision Atomique :</strong><br>
+                        Chaque mot est encadré individuellement. On voit ici la capacité du système à gérer des
+                        espacements variables.
+                    </div>
+                </div>
+
+                <div class="gallery-item">
+                    <span class="step-badge">Segmentation Lettres</span>
+                    <img src="images_sorties/image2_analyse_lettres.png" alt="Character Segmentation">
+                    <div class="caption">
+                        <strong>Granularité Maximale :</strong><br>
+                        Le système descend jusqu'au niveau du caractère (glyphe). C'est indispensable pour les
+                        corrections OCR fines
+                        ou la reconnaissance de polices spécifiques.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONCLUSION -->
+        <h2>6. Conclusion et Perspectives</h2>
+        <p>
+            Ce projet a permis de développer une chaîne complète de traitement documentaire, partant d'une image brute
+            pour arriver à une représentation sémantique et structurelle riche.
+        </p>
+        <p>
+            Les points forts de notre approche résident dans l'indépendance vis-à-vis des coins de la page (grâce à
+            Hough)
+            et la capacité de segmentation "sans modèle" via l'algorithme Split & Merge sur Quadtree.
+            Pour aller plus loin, l'intégration d'un réseau de neurones convolutif (CNN) léger pour la classification
+            des zones (Texte vs Image vs Tableau) serait une piste d'amélioration pertinente.
         </p>
 
     </main>
 
-    <footer>
-        Master Computer Vision • Année Universitaire 2024-2025 • Projet Validé
+    <footer style="text-align: center; margin-top: 50px; color: #7f8c8d; font-size: 0.9em;">
+        Projet de Computer Vision • Master 2 • 2024-2025
     </footer>
 
 </body>

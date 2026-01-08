@@ -1,0 +1,31 @@
+## LES POINTS
+
+e point de vue
+Le point de vue interne 	 Le point de vue externe 	 omniscient
+On voit les personnages
+On voit et on connait les 	 On sait tout : le passé,
+agir sans connaitre ses
+sentiments d’un seul 	 présent, futur, les pensées
+pensées ou ses
+personnage. 	 YW et sentiments de tous.
+sentiments.
+
+Ex: Elle est heureuse de 	 Ex : Il part en voyage avec 	 Ex : Elle ne sait pas que ses
+voir ses amis. 	 sa valise. 	 amis qui l’attendent chez elle.
+
+==================================================
+   ANALYSE GÉOMÉTRIQUE & QUALITÉ DU DOCUMENT   
+==================================================
+[Qualité Image]
+ - Score de Netteté    : 3051.7 (Très Nette (Élevée))
+ - Densité de contenu  : 6.52 % (Zone occupée par encre)
+
+[Géométrie Globale]
+ - Inclinaison (Skew)  : -0.75 degrés
+ - Orientation (OSD)   : 0° (Confiance: 12.07)
+ - Ratio Aspect Texte  : 1.64 (Largeur/Hauteur)
+
+[Marges détectées (% image)]
+ - Haut: 1.9% | Bas: 8.0%
+ - Gauche: 0.7% | Droite: 0.7%
+==================================================

@@ -1,0 +1,39 @@
+GROUPE
+77 r e 7
+SNH | Conscience
+edt COLLECTIVE
+Service Admission du Groupe INSA
+INSA Lyon
+9 allée du Rhone
+69628 Villeurbanne Cedex
+Tél : +33 (0)4 72 43 85 54
+acmiss @groupe-insa fr
+
+Objet: Recrutement Groupe INSA
+Madame, Monsieur,
+Vous étes candidat e pour intégrer le Groupe INSA en 3° année du cursus Ingénieur en 5 ans et nous vous en
+remercions.
+Le groupe INSA ambitionne de former des ingénieurs préts 4 agir avec sens sur notre futur. Il défend les valeurs
+de diversité et de responsabilité sociétale
+a
+
+
+############################################################
+   RAPPORT D'EXPERTISE EN IMAGERIE NUMÉRIQUE & OCR   
+############################################################
+
+## 1. PIPELINE DE VISION PAR ORDINATEUR
+   - **Enhancement**: Bilateral Filtering (Noise removal + Edge preserving).
+   - **Deskewing**: Probabilistic Hough Transform (Text Line Alignment).
+   - **Segmentation**: Adaptive Split & Merge (Quadtree) + ROI Padding (Large Fonts Preservation).
+   - **OCR Engine**: Tesseract LTSM (PSM 6: Uniform Block) avec Robust Padding.
+   - **Digital Twin**: Reconstruction visuelle du document (Layout Preservation).
+
+   - **Output**: Reconstruction Structurelle avec Respect des Espacements (Blocs).
+
+## 2. MÉTRIQUES ET QUALITÉ
+   - **Skew Détecté**       : -8.52°
+   - **Netteté (Laplacian)**: 3346.67
+   - **Entropie Image**     : 0.13
+   - **Mots Extraits**      : 91
+############################################################

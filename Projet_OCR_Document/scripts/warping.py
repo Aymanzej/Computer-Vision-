@@ -1,121 +1,125 @@
 import cv2
 import numpy as np
-import matplotlib.pyplot as plt
+import math
 
-def ordonner_points(pts):
+def calculate_skew_angle(image):
     """
-    Ordonne les coordonnées des 4 coins dans l'ordre :
-    haut-gauche, haut-droit, bas-droit, bas-gauche.
+    Estime l'angle d'inclinaison via Transformée de Hough.
+    Retourne l'angle médian et l'image de visualisation avec les lignes détectées.
     """
-    rect = np.zeros((4, 2), dtype="float32")
+    vis_hough = image.copy()
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(gray, 50, 150, apertureSize=3)
+    
+    # Paramètres Hough (ajustés pour texte)
+    try:
+        lines = cv2.HoughLinesP(edges, 1, np.pi/180, 100, minLineLength=100, maxLineGap=20)
+    except:
+        return 0.0, vis_hough, 0
 
-    # La somme des coordonnées : le plus petit est haut-gauche, le plus grand est bas-droit
-    s = pts.sum(axis=1)
-    rect[0] = pts[np.argmin(s)]
-    rect[2] = pts[np.argmax(s)]
-
-    # La différence des coordonnées : le plus petit est haut-droit, le plus grand est bas-gauche
-    diff = np.diff(pts, axis=1)
-    rect[1] = pts[np.argmin(diff)]
-    rect[3] = pts[np.argmax(diff)]
-
-    return rect
-
-def transformation_perspective(image, pts):
-    """
-    Applique la transformation de perspective pour obtenir une vue de dessus.
-    """
-    rect = ordonner_points(pts)
-    (tl, tr, br, bl) = rect
-
-    # Calcul de la largeur de la nouvelle image
-    widthA = np.sqrt(((br[0] - bl[0]) ** 2) + ((br[1] - bl[1]) ** 2))
-    widthB = np.sqrt(((tr[0] - tl[0]) ** 2) + ((tr[1] - tl[1]) ** 2))
-    maxWidth = max(int(widthA), int(widthB))
-
-    # Calcul de la hauteur de la nouvelle image
-    heightA = np.sqrt(((tr[0] - br[0]) ** 2) + ((tr[1] - br[1]) ** 2))
-    heightB = np.sqrt(((tl[0] - bl[0]) ** 2) + ((tl[1] - bl[1]) ** 2))
-    maxHeight = max(int(heightA), int(heightB))
-
-    # Points de destination pour la vue de dessus
-    dst = np.array([
-        [0, 0],
-        [maxWidth - 1, 0],
-        [maxWidth - 1, maxHeight - 1],
-        [0, maxHeight - 1]], dtype="float32")
-
-    # Calcul de la matrice de transformation et application
-    M = cv2.getPerspectiveTransform(rect, dst)
-    warped = cv2.warpPerspective(image, M, (maxWidth, maxHeight))
-
-    return warped, M
+    if lines is None:
+        return 0.0, vis_hough, 0
+    
+    angles = []
+    num_lines = 0
+    
+    for line in lines:
+        x1, y1, x2, y2 = line[0]
+        dx = x2 - x1
+        dy = y2 - y1
+        angle = math.degrees(math.atan2(dy, dx))
+        
+        # Filtre: On cherche des lignes de texte horizontales (entourant 0°)
+        if abs(angle) < 45:
+            angles.append(angle)
+            cv2.line(vis_hough, (x1, y1), (x2, y2), (0, 0, 255), 2) # Ligne Rouge
+            num_lines += 1
+            
+    if not angles:
+        return 0.0, vis_hough, 0
+    
+    median_angle = np.median(angles)
+    return median_angle, vis_hough, num_lines
 
 def redresser_document(image_path, output_path=None, return_details=False):
     """
-    Détecte le document dans l'image et applique le redressement.
-    Si return_details=True, renvoie (warped, M, screenCnt).
-    Sinon, renvoie warped.
+    1. Deskew (Hough Transform).
+    2. Reconstruction Contours (Nettoyage).
+    Retourne: ImageReconstruite, Metadata(Dict)
     """
-    # 1. Chargement et prétraitement
     image = cv2.imread(image_path)
     if image is None:
-        print(f"Erreur: Impossible de charger l'image {image_path}")
-        return None if not return_details else (None, None, None)
-        
-    ratio = image.shape[0] / 500.0
-    orig = image.copy()
-    image_resized = cv2.resize(image, (int(image.shape[1] / ratio), 500))
+        return None if not return_details else (None, {})
 
-    gray = cv2.cvtColor(image_resized, cv2.COLOR_BGR2GRAY)
-    gray = cv2.GaussianBlur(gray, (5, 5), 0)
-    edged = cv2.Canny(gray, 75, 200)
-
-    # 2. Détection des contours
-    cnts = cv2.findContours(edged.copy(), cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
-    cnts = cnts[0] if len(cnts) == 2 else cnts[1]
-    cnts = sorted(cnts, key=cv2.contourArea, reverse=True)[:5]
-
-    screenCnt = None
-
-    # 3. Recherche du contour à 4 coins
-    for c in cnts:
-        peri = cv2.arcLength(c, True)
-        approx = cv2.approxPolyDP(c, 0.02 * peri, True)
-
-        if len(approx) == 4:
-            screenCnt = approx
-            break
-
-    if screenCnt is None:
-        # Fallback : Si aucun quadrilatère parfait n'est trouvé, prendre le plus grand contour
-        if len(cnts) > 0:
-            c = cnts[0]
-            rect = cv2.minAreaRect(c)
-            box = cv2.boxPoints(rect)
-            box = np.int32(box)
-            screenCnt = box
-            print("Info: Utilisation du plus grand contour détecté (approximation).")
-        else:
-            print("Erreur: Aucun contour de document trouvé.")
-            return None if not return_details else (None, None, None)
-
-    # 4. Application de la transformation
-    # Note: transformation_perspective now returns (warped, M)
-    warped, M = transformation_perspective(orig, screenCnt.reshape(4, 2) * ratio)
+    print("   [Warping] Analyse Orientation (Hough Lines P)...")
     
-    # Conversion en niveaux de gris pour l'OCR (optionnel ici, mais utile pour la suite)
-    # warped = cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY)
-
-    # Sauvegarde ou affichage
+    # 1. Calcul et Correction Angle
+    angle, vis_hough, nb_lines = calculate_skew_angle(image)
+    print(f"   [Warping] Angle détecté : {angle:.2f} degrés ({nb_lines} lignes témoin)")
+    
+    meta = {
+        'angle_detecte': angle,
+        'method': 'HoughLinesP',
+        'nb_lines': nb_lines,
+        # On ne stocke pas vis_hough ici pour éviter trop de mémoire objet, on le sauvegarde direct
+    }
+    
     if output_path:
-        cv2.imwrite(output_path, warped)
-        print(f"Image redressée sauvegardée vers : {output_path}")
+        base, ext = output_path.rsplit('.', 1)
+        # On sauve le debug visuel
+        # Pas besoin d'être très propre sur le path, c'est du debug
+        # cv2.imwrite(output_path.replace('.png', '_hough.png'), vis_hough) 
 
+    # Rotation Correction
+    corrected_img = image
+    if abs(angle) > 0.5:
+        (h, w) = image.shape[:2]
+        center = (w // 2, h // 2)
+        M = cv2.getRotationMatrix2D(center, angle, 1.0)
+        corrected_img = cv2.warpAffine(image, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+        print(f"   [Warping] Correction appliquée.")
+        meta['correction'] = 'OUI'
+    else:
+        meta['correction'] = 'NON'
+
+    # 2. Reconstruction Propre (Contours)
+    print("   [Warping] Extraction Contours & Reconstruction (Noir/Blanc)...")
+    gray = cv2.cvtColor(corrected_img, cv2.COLOR_BGR2GRAY)
+    gray = cv2.bilateralFilter(gray, 9, 75, 75)
+    
+    thresh = cv2.adaptiveThreshold(
+        gray, 255, 
+        cv2.ADAPTIVE_THRESH_GAUSSIAN_C, 
+        cv2.THRESH_BINARY_INV, 
+        21, 10
+    )
+
+    cnts, hierarchy = cv2.findContours(thresh, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+    
+    h, w = image.shape[:2]
+    reconstructed = np.ones((h, w, 3), dtype=np.uint8) * 255
+    
+    if hierarchy is not None:
+        hierarchy = hierarchy[0]
+        for i, c in enumerate(cnts):
+            area = cv2.contourArea(c)
+            # On abaisse le seuil min pour garder les points (.) et virgules (,)
+            if area < 2 or area > (w*h*0.9): continue
+            
+            parent_idx = hierarchy[i][3]
+            if parent_idx == -1: 
+                cv2.drawContours(reconstructed, [c], -1, (0, 0, 0), -1)
+            else: 
+                cv2.drawContours(reconstructed, [c], -1, (255, 255, 255), -1)
+
+    print("   [Warping] Terminé.")
+    
+    if output_path:
+        cv2.imwrite(output_path, reconstructed)
+        
     if return_details:
-        return warped, M, screenCnt
-    return warped
+        return reconstructed, meta
+    return reconstructed
 
-if __name__ == "__main__":
-    # Test rapide si exécuté directement (nécessite une image 'test.jpg' dans images_entree/ si on voulait tester)
-    print("Module warping chargé.")
+def auto_deskew(image): return image
+def enhance_image_for_ocr(image): return image
