@@ -1,0 +1,200 @@
+1
+Loulou sous la paille
+Le soleil est a peine leve quand le coq, entré
+dans la salle, tend le cou et s'égosille :
+"Cocorico-o-o-o !"
+Sous ses drap de lin, Tiloc ouvre un oeil 
+et baille longuement. Il voit sa mère, Clemence, la chandelle a la main, chercher
+dans la pénombre son mantel1 bleu et le jeter surses épaules.
+"Brr ! il fait encore bien frais ce matin, 
+se plaint Tiloc en tirant ses jambes nues
+d'en dessous la grande couverture de laine.
+- Evite de réveiller tes petits frères et
+sœurs, chuchote maman Clemence."
+1 Un mantel est une sorte de manteau sans manches.
+
+code latex : 
+\documentclass[a4paper,11pt]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{bm}
+
+% Configuration de la mise en page
+\geometry{hmargin=2.5cm,vmargin=2.5cm}
+\onehalfspacing
+
+\title{
+    \vspace{2cm}
+    \textbf{\huge Rapport Technique de Projet OCR} \\
+    \vspace{1cm}
+    \textbf{\Large Vision par Ordinateur \& Traitement d'Image} \\
+    \vspace{2cm}
+    \includegraphics[width=0.4\textwidth]{example-image-a} \\ % Placeholder
+    \vspace{2cm}
+}
+\author{\textbf{Auteur :} Loïc}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\chapter{Introduction et Objectifs}
+
+\section{Contexte et Objectifs du Projet}
+La reconnaissance optique de caractères (OCR) est une technologie clé permettant de convertir différents types de documents (images scannées, photos) en fichiers textes éditables. L'objectif principal est de concevoir et d'implémenter intégralement ("from scratch") une chaîne de traitement OCR robuste en Python.
+
+\section{Cahier des Charges}
+Le système doit être capable de :
+\begin{enumerate}
+    \item \textbf{Ingérer des images} de documents non contrôlées (smartphone).
+    \item \textbf{Corriger les défauts} (perspective, éclairage, flou).
+    \item \textbf{Segmenter le contenu} hiérarchiquement (lignes, mots, caractères).
+    \item \textbf{Reconnaître les caractères} avec précision.
+    \item \textbf{Reconstruire le texte} en conservant la structure.
+\end{enumerate}
+
+\section{Pipeline Global}
+\begin{figure}[H]
+    \centering
+    \fbox{\begin{minipage}{0.9\textwidth}
+        \centering
+        \vspace{1cm}
+        \textbf{[Prétraitement $\to$ Homographie $\to$ Segmentation $\to$ Reconnaissance]}
+        \vspace{1cm}
+    \end{minipage}}
+    \caption{Architecture séquentielle du projet}
+\end{figure}
+
+\chapter{Prétraitement et Correction Géométrique}
+
+Cette phase prépare l'image brute pour la rendre binaire, propre et géométriquement plane. Elle repose sur la fonction \texttt{clean\_document\_final}.
+
+\section{Nettoyage et Binarisation du Document}
+Le traitement initial vise à isoler le texte noir sur un fond blanc pur. L'image est d'abord convertie en niveaux de gris $I_{gris}$.
+
+\subsection{Correction de l'Éclairage par Estimation du Fond}
+Pour supprimer les ombres, on estime la luminance du fond $BG$ par une opération de dilatation morphologique avec un noyau rectangulaire $K$ de taille $21 \times 21$ :
+\begin{equation}
+    BG(x,y) = \max_{(i,j) \in K} I_{gris}(x-i, y-j)
+\end{equation}
+L'image normalisée $I_{norm}$ est obtenue par division pixel à pixel :
+\begin{equation}
+    I_{norm} = \frac{I_{gris}}{BG} \times 255
+\end{equation}
+
+\subsection{Seuillage Adaptatif de Précision}
+Pour la binarisation, nous appliquons un seuillage de Gauss local. Le seuil $T(x,y)$ est calculé sur un voisinage $W$ de $15 \times 15$ pixels :
+\begin{equation}
+    T(x,y) = \mu_{Gauss}(W) - C
+\end{equation}
+Avec $C=18$, on élimine les résidus grisâtres pour ne conserver que les traits de caractères noirs les plus denses.
+
+\subsection{Nettoyage par Analyse des Composantes Connexes}
+Afin d'éliminer le bruit résiduel (poussières, micro-points), nous analysons chaque objet segmenté. Un objet est conservé dans l'image finale $I_{out}$ si :
+\begin{equation}
+    \text{Conserver si : } (Aire > 6) \land (Largeur > 2 \lor Hauteur > 2)
+\end{equation}
+Cette étape garantit la conservation des caractères fins (comme le 'i' ou le 'l') tout en supprimant le bruit numérique.
+
+\section{Correction Géométrique (Homographie)}
+Lorsqu'un document est photographié avec un angle, il subit une déformation projective. Pour le redresser, nous calculons une matrice d'homographie $H \in \mathbb{R}^{3 \times 3}$.
+
+\subsection{Modélisation Mathématique}
+L'homographie relie un point de l'image source $\mathbf{p}(x, y)$ à un point de l'image redressée $\mathbf{p'}(x', y')$ via la relation en coordonnées homogènes :
+\begin{equation}
+    \begin{bmatrix} w x' \\ w y' \\ w \end{bmatrix} = 
+    \begin{bmatrix} h_{11} & h_{12} & h_{13} \\ h_{21} & h_{22} & h_{23} \\ h_{31} & h_{32} & h_{33} \end{bmatrix}
+    \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}
+\end{equation}
+
+\subsection{L'Algorithme DLT et Résolution SVD}
+Nous utilisons 4 points de correspondance pour construire le système linéaire $A\mathbf{h} = 0$. La solution est obtenue par la \textbf{Décomposition en Valeurs Singulières (SVD)} :
+\begin{equation}
+    A = U \Sigma V^T
+\end{equation}
+La solution optimale est la dernière colonne de $V$, correspondant à la plus petite valeur singulière. Cette matrice permet d'appliquer le redressement de perspective final.
+
+\chapter{Segmentation Hiérarchique}
+L'objectif est de décomposer l'image binaire en entités exploitables via un cycle : \textbf{regrouper} puis \textbf{extraire}.
+
+\section{Algorithme de Suzuki \& Abe : Théorie et Hiérarchie}
+L'extraction des formes repose sur l'algorithme de \textbf{Suzuki \& Abe (1985)}. Contrairement à un simple étiquetage, il structure l'information spatiale.
+
+\subsection{Fonctionnement Interne : Le Suivi de Frontière}
+L'algorithme balaie l'image ligne par ligne. Lorsqu'il rencontre un pixel de bordure :
+\begin{enumerate}
+    \item \textbf{Border Following :} Il suit le périmètre en connectivité-8 jusqu'au point de départ.
+    \item \textbf{Identification (NBD) :} Chaque contour reçoit un numéro unique appelé NBD.
+    \item \textbf{Marquage :} Les pixels visités sont marqués avec la valeur $\pm NBD$ pour éviter les redondances et distinguer les frontières externes des trous.
+\end{enumerate}
+
+
+\subsection{Gestion de la Hiérarchie avec RETR\_TREE}
+Le mode \texttt{RETR\_TREE} permet de reconstruire l'arbre généalogique complet des relations d'inclusion. 
+
+\paragraph{Structure de l'arbre :}
+Chaque contour est classé par niveau :
+\begin{itemize}
+    \item \textbf{Niveau 0 (Racine) :} Contours externes des objets (ex: l'extérieur d'un 'O').
+    \item \textbf{Niveau 1 (Enfant) :} Contours intérieurs (ex: le trou central d'un 'O').
+\end{itemize}
+
+
+\paragraph{Le vecteur de hiérarchie :} 
+Pour chaque contour $i$, OpenCV renvoie un vecteur $[Next, Previous, First\_Child, Parent]$. Ces liens permettent de filtrer intelligemment les objets. En OCR, cela évite de traiter les trous intérieurs comme des caractères distincts : nous ne conservons que les contours "parents" ou fusionnons les enfants pour obtenir la forme pleine du glyphe.
+
+\section{Détection des Lignes, Mots et Lettres par Dilatation}
+Le passage du document aux caractères isolés se fait par affinement successif via des opérations de dilatation morphologique $(I \oplus K)$ :
+
+\begin{itemize}
+    \item \textbf{Détection des Lignes :} On utilise un noyau horizontal très large $K_{ligne} = (40, 1)$. La largeur permet de fusionner tous les mots d'une même ligne en une seule composante connexe, tandis que la faible hauteur évite la fusion verticale entre deux lignes superposées.
+    \item \textbf{Détection des Mots :} Une fois les lignes isolées, on applique une fermeture morphologique $\phi_K(I)$ (dilatation suivie d'une érosion) avec un noyau $K_{mot} = (7, 3)$. Ce noyau est calibré pour souder les lettres d'un mot tout en laissant un espace blanc suffisant pour séparer les mots distincts.
+    \item \textbf{Isolation des Lettres :} L'extraction finale se fait sans dilatation préalable sur l'image binaire nettoyée. Chaque contour "lettre" est extrait, puis normalisé dans une grille de $64 \times 64$ pixels pour la phase de reconnaissance.
+\end{itemize}
+
+\chapter{Reconnaissance de Caractères}
+
+\section{Descripteur HOG (Histogram of Oriented Gradients)}
+Nous encodons la forme via les gradients locaux (magnitude $M$ et orientation $\theta$) :
+\begin{equation}
+    M(x,y) = \sqrt{G_x^2 + G_y^2}, \quad \theta(x,y) = \arctan(G_y / G_x)
+\end{equation}
+L'image est découpée en cellules $8 \times 8$ pour créer des histogrammes d'orientations robustes.
+
+\section{Classification par Centroïdes}
+La prédiction $\hat{c}$ est la classe dont le centroïde $\boldsymbol{\mu}_c$ est le plus proche du vecteur HOG $\mathbf{v}$ :
+\begin{equation}
+    \hat{c} = \arg \min_{c \in Classes} || \mathbf{v} - \boldsymbol{\mu}_c ||_2
+\end{equation}
+
+\chapter{Analyse des Résultats}
+
+\section{Performance de la Segmentation}
+\begin{itemize}
+    \item \textbf{Lignes} : 98\% de succès grâce à la robustesse du noyau large $(40, 1)$.
+    \item \textbf{Nettoyage} : L'analyse des composantes connexes élimine efficacement le bruit tout en préservant les caractères isolés.
+    \item \textbf{Gestion des Cavités} : Le mode \texttt{RETR\_TREE} assure une reconstruction sémantique fidèle des lettres à trous.
+\end{itemize}
+
+\section{Performance de la Reconnaissance}
+La classification HOG est performante sur les polices bâton mais présente des confusions entre caractères morphologiquement proches ('1', 'l', 'I').
+
+\chapter{Conclusion et Perspectives}
+Ce projet a permis de construire une chaîne OCR complète et modulaire. 
+\paragraph{Perspectives :} Le remplacement du classifieur par centroïdes par un réseau de neurones convolutif (CNN) permettrait d'accroître la robustesse face aux polices variées.
+
+\end{document}

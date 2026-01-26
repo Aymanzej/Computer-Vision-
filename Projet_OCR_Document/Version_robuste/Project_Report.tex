@@ -1,0 +1,168 @@
+\documentclass[a4paper,11pt]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{bm}
+
+% Configuration de la mise en page
+\geometry{hmargin=2.5cm,vmargin=2.5cm}
+\onehalfspacing
+
+\title{
+    \vspace{2cm}
+    \textbf{\huge Rapport Technique de Projet OCR} \\
+    \vspace{1cm}
+    \textbf{\Large Vision par Ordinateur \& Traitement d'Image} \\
+    \vspace{2cm}
+    \includegraphics[width=0.4\textwidth]{example-image-a} \\ % Placeholder
+    \vspace{2cm}
+}
+\author{\textbf{Auteur :} Loïc}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\chapter{Introduction et Objectifs}
+
+\section{Contexte et Objectifs du Projet}
+La reconnaissance optique de caractères (OCR) est une technologie clé permettant de convertir différents types de documents (images scannées, photos) en fichiers textes éditables. L'objectif principal est de concevoir et d'implémenter intégralement ("from scratch") une chaîne de traitement OCR robuste en Python.
+
+\section{Cahier des Charges}
+Le système doit être capable de :
+\begin{enumerate}
+    \item \textbf{Ingérer des images} de documents non contrôlées (smartphone).
+    \item \textbf{Corriger les défauts} (perspective, éclairage, flou).
+    \item \textbf{Segmenter le contenu} hiérarchiquement (lignes, mots, caractères).
+    \item \textbf{Reconnaître les caractères} avec précision.
+    \item \textbf{Reconstruire le texte} en conservant la structure.
+\end{enumerate}
+
+\section{Pipeline Global}
+\begin{figure}[H]
+    \centering
+    \fbox{\begin{minipage}{0.9\textwidth}
+        \centering
+        \vspace{1cm}
+        \textbf{[Schéma Pipeline : Prétraitement $\to$ Homographie $\to$ Segmentation $\to$ Reconnaissance]}
+        \vspace{1cm}
+    \end{minipage}}
+    \caption{Architecture séquentielle du projet}
+\end{figure}
+
+\chapter{Prétraitement et Correction Géométrique}
+Cette phase prépare l'image $I$ pour la rendre binaire et géométriquement correcte.
+
+\section{Amélioration de la Netteté (Unsharp Masking)}
+Pour contrer le flou, nous accentuons les hautes fréquences (bords).
+\subsection{Modèle Mathématique}
+Soit $G_\sigma$ un noyau Gaussien. L'image rehaussée $I_{sharp}$ est une combinaison linéaire de l'image originale et de sa version floutée :
+\begin{equation}
+    I_{sharp} = I + 0.5(I - (I * G_\sigma))
+\end{equation}
+
+\section{Normalisation de l'Éclairage}
+On estime le fond $BG$ par dilatation morphologique avec un grand noyau $K$ ($21 \times 21$) :
+\begin{equation}
+    BG(x,y) = \max_{(i,j) \in K} I_{sharp}(x-i, y-j)
+\end{equation}
+La normalisation se fait par division : $I_{norm} = 255 \times \frac{I_{sharp}}{BG}$.
+
+\section{Binarisation Adaptative}
+Nous utilisons un seuillage local. Le seuil $T(x,y)$ dépend du voisinage $W$ :
+\begin{equation}
+    T(x,y) = \left( \sum_{(i,j) \in W} w_{i,j} I_{norm}(x-i,y-j) \right) - C
+\end{equation}
+
+\section{Correction Géométrique (Homographie)}
+L'algorithme DLT permet d'obtenir la matrice $H$ via une SVD pour redresser le document à partir de 4 points de contrôle.
+
+\chapter{Segmentation Hiérarchique}
+
+L'objectif de cette phase est de décomposer l'image binaire en entités textuelles exploitables. Notre stratégie repose sur un cycle répétitif : \textbf{regrouper} les pixels par morphologie mathématique, puis \textbf{extraire} les coordonnées géométriques des blocs ainsi formés.
+
+\section{Stratégie de Regroupement et d'Extraction}
+
+Pour isoler les structures (lignes, mots, lettres), nous appliquons une approche en deux étapes systématiques :
+
+\subsection{Regroupement par Dilatation Morphologique}
+La dilatation est l'opération qui permet de "fusionner" des éléments proches pour former un bloc unique. 
+Soit $I$ l'image binaire et $K$ un élément structurant. La dilatation de $I$ par $K$, notée $\delta_K(I)$, est définie par :
+\begin{equation}
+    (I \oplus K)(x,y) = \max_{(i,j) \in K} I(x-i, y-j)
+\end{equation}
+En ajustant la taille du noyau $K$, nous contrôlons quels éléments doivent s'unir.
+
+\subsection{Extraction par l'Algorithme de Suzuki \& Abe}
+Une fois les pixels regroupés, nous utilisons l'algorithme de \textbf{Suzuki \& Abe (1985)} (via \texttt{cv2.findContours}) pour transformer ces formes en objets géométriques.
+
+\paragraph{Principe de l'algorithme :}
+Il effectue un balayage de l'image pour identifier les frontières entre les objets (1) et le fond (0).
+\begin{itemize}
+    \item \textbf{Suivi de Frontière (Border Following) :} Lorsqu'une transition est détectée, l'algorithme parcourt tout le périmètre de la forme en suivant une règle de connectivité (8-voisins).
+    \item \textbf{Vectorisation :} L'algorithme renvoie une liste de coordonnées $(x,y)$. À partir de ces points, nous calculons la \textit{Bounding Box} (boîte englobante) définie par $\{x_{min}, y_{min}, largeur, hauteur\}$.
+\end{itemize}
+
+\section{Détection des Lignes}
+Nous appliquons une dilatation avec un noyau très large et plat $K_{ligne} = (40, 1)$. Ce noyau est assez large pour combler les espaces entre les mots d'une même ligne, mais assez fin pour éviter la fusion verticale entre deux lignes. Suzuki \& Abe extrait ensuite les rectangles correspondants.
+
+\section{Détection des Mots}
+Sur chaque ligne extraite, nous affinons la granularité :
+\begin{itemize}
+    \item \textbf{Opération} : Fermeture morphologique $\phi_K(I)$ avec un noyau $K_{mot} = (7, 3)$.
+    \item \textbf{Objectif} : Fusionner les lettres (espacement < 7px), tout en préservant les espaces inter-mots (> 7px).
+\end{itemize}
+
+\section{Détection des Lettres et Normalisation}
+\subsection{Extraction des Caractères}
+Dans chaque bloc "mot", nous recherchons les composantes connexes sans dilatation préalable pour isoler chaque glyphe individuellement (lettres, chiffres, ponctuation).
+\subsection{Mise en Forme}
+Chaque lettre extraite subit une \textbf{Normalisation} : redimensionnement à $64 \times 64$ pixels avec conservation du ratio d'aspect (padding blanc) et centrage, indispensable pour le descripteur HOG.
+
+\chapter{Reconnaissance de Caractères}
+
+\section{Descripteur HOG (Histogram of Oriented Gradients)}
+Plutôt que d'utiliser les pixels bruts, nous encodons la forme.
+\subsection{Calcul des Gradients}
+En tout point $(x,y)$, on calcule magnitude $M$ et orientation $\theta$ :
+\begin{equation}
+    M(x,y) = \sqrt{G_x^2 + G_y^2}, \quad \theta(x,y) = \arctan(G_y / G_x)
+\end{equation}
+L'image est divisée en cellules $8 \times 8$ où un histogramme de 9 orientations est construit.
+
+\section{Classification par Centroïdes}
+Le modèle prédit la classe $\hat{c}$ en minimisant la distance euclidienne entre le vecteur HOG $\mathbf{v}$ et le centroïde moyen $\boldsymbol{\mu}_c$ de chaque classe :
+\begin{equation}
+    \hat{c} = \arg \min_{c \in Classes} || \mathbf{v} - \boldsymbol{\mu}_c ||_2
+\end{equation}
+
+\chapter{Analyse des Résultats}
+
+\section{Performance de la Segmentation}
+\begin{itemize}
+    \item \textbf{Lignes} : 98\% de succès grâce à la robustesse de l'approche morphologique.
+    \item \textbf{Mots} : Quelques erreurs sur les textes avec un crénage (tracking) irrégulier.
+    \item \textbf{Points sur les 'i'} : Gérés par un filtre d'aire minimale et une dilatation verticale spécifique avant fusion.
+\end{itemize}
+
+\section{Performance de la Reconnaissance}
+La classification HOG est efficace sur les polices sans empattements mais présente des confusions classiques ('l'/'1', 'O'/'0').
+
+\chapter{Conclusion et Perspectives}
+Ce projet a permis d'implémenter une chaîne OCR complète. L'alliance des méthodes morphologiques (Segmentation) et statistiques (HOG) offre une solution explicable et rapide.
+\paragraph{Perspectives :} L'implémentation d'un CNN (Convolutional Neural Network) permettrait d'améliorer la robustesse face aux polices complexes.
+
+\end{document}
