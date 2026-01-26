@@ -61,5 +61,6 @@ python main.py --image "chemin/vers/votre/photo.jpg"
     *   Détection des blocs, lignes et mots.
     *   Isolation visuelle des caractères pour la démonstration.
 
-## Auteur
-Expert Python en Vision par Ordinateur.
+## Auteurs
+
+Ayman ZEJLI & Loic Magnan
