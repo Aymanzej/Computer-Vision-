@@ -5,6 +5,8 @@ from skimage.feature import hog
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
 
+"""Ce code permet à partir de notre dataset de crée les centroids des vecteurs HOG 
+pour chaque classe (0,..,9,A,..,Z,a,..,z)"""
 def load_images_from_folder(folder):
     imgs = []
     for f in os.listdir(folder):

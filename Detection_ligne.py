@@ -28,7 +28,7 @@ def find_line(input_folder, output_folder, k_w=40, k_h=1, max_area=5000, min_are
             background_color = (255, 255, 255)
 
             rects = []
-
+            # on englobe les contours trouvés avec des Bounding box
             for cnt in contours:
                 x, y, w, h = cv2.boundingRect(cnt)
                 rects.append((x, y, w, h))
@@ -63,7 +63,8 @@ def find_line(input_folder, output_folder, k_w=40, k_h=1, max_area=5000, min_are
             _, bin_img = cv2.threshold(
                 gray2, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU
             )
-
+ 
+            # Cr"ation du noyau (rectangle) de dilatation
             kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (k_w, k_h))
             dilated = cv2.dilate(bin_img, kernel, iterations=1)
 

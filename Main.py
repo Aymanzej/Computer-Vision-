@@ -32,7 +32,7 @@ for filename in os.listdir(input_folder):
         if result is not None:
             cv2.imwrite(os.path.join(output_folder_clean, f"clean_{filename}"), result)
         
-# homographie manuelle
+# homographie
 
 IMG_INPUT_clean = output_folder_clean
 output_folder_HMG = os.path.join(BASE_DIR, "Traitement_Step", "homographie")
@@ -63,6 +63,7 @@ for filename in os.listdir(IMG_INPUT_clean):
             coins = order_points(coins)
             Manuel = True
 
+        # si les points n'ont pas étaient trouvés on fait manuellement
         if not Manuel:
             coins = order_points(coins)
             coins = shift_points_towards_center(coins, shift=5)
@@ -85,8 +86,9 @@ for filename in os.listdir(IMG_INPUT_clean):
         ], dtype="float32")
 
         pts_source = np.array([[x, y] for x, y in coins.reshape(4, 2)], dtype="float32")
-
+        # Calcul de la matrice H du systeme
         H = compute_homography_DLT(pts_source, pts_dst)
+        # ensuite on redresse l'image
         img_warped = cv2.warpPerspective(img, H, (largeur, hauteur))
 
         if img_warped is not None:
@@ -121,7 +123,7 @@ if not os.path.exists(output_folder_word_noDraw): os.makedirs(output_folder_word
 
 words = find_word(output_folder_HMG,output_folder_word,output_folder_word_noDraw,ligne)
 
-# # dectection de mots
+# dectection de mots
 output_folder_letter = os.path.join(
     BASE_DIR,
     "Traitement_Step",

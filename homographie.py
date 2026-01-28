@@ -4,10 +4,6 @@ import cv2
 import os
 import numpy as np
 
-import tkinter as tk
-from PIL import Image, ImageTk, ImageOps
-import numpy as np
-import os
 
 def get_manual_corners(img_path, max_display_size=(1200, 800)):
     """

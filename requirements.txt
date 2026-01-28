@@ -2,3 +2,11 @@ opencv-python
 numpy
 pytesseract
 matplotlib
+os
+numpy 
+matplotlib
+skimage
+sklearn
+tkinter
+PIL
+easyocr

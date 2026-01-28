@@ -14,7 +14,7 @@ def find_letters_in_lines(word):
 
     _, thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-
+    # On filtre les contours trop grands car les lettres on une certaine taille
     word_rects = []
     for cnt in contours:
         if cv2.contourArea(cnt) > 7:
@@ -36,7 +36,7 @@ def center_and_resize(img, size=64):
 
     h, w = img.shape
 
-    # Sécurité absolue
+    # Sécurité
     if h == 0 or w == 0:
         return None
 

@@ -14,6 +14,7 @@ def find_words_in_lines(line_img):
 
     canny = cv2.Canny(gray,50,150)
 
+    # Création du noyau de dilatation et application
     kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (6, 3))
     words_mask = cv2.morphologyEx(canny, cv2.MORPH_CLOSE, kernel)
 
@@ -63,7 +64,7 @@ def find_word(input_folder, output_folder, target_dir_word_noDraw, dico):
                 word_rects = find_words_in_lines(line_roi)
                 
                 for (x, y, w, h) in word_rects:
-                    # 🔥 AGRANDISSEMENT DIRECT SUR LES POINTS
+                    # AGRANDISSEMENT DIRECT SUR LES POINTS pour ne pas manger les mots
                     w += 2
                     h += 2
                     x -= 2
